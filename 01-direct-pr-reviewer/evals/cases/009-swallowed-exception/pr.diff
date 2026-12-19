@@ -1,0 +1,14 @@
+diff --git a/src/loader.py b/src/loader.py
+--- a/src/loader.py
++++ b/src/loader.py
+@@ -3,5 +3,8 @@
+ 
+ 
+ def load_config(path: Path) -> dict:
+-    text = path.read_text()
+-    return json.loads(text)
++    try:
++        text = path.read_text()
++        return json.loads(text)
++    except Exception:
++        return {}

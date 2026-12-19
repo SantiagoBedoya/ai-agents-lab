@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "optional-profile-dereference",
+      "file": "src/user.ts",
+      "line_range": [
+        5,
+        6
+      ],
+      "category": "bug",
+      "severity": "warning",
+      "description": "profile is optional, so reading profile.displayName without optional chaining throws when profile is undefined; restore the guard or optional chaining."
+    }
+  ]
+}

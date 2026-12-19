@@ -1,0 +1,8 @@
+{
+  "number": 3,
+  "title": "Include customer names in order report",
+  "description": "Enriches the order report with customer names by passing a customer loader into the report builder.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/report-customer-names"
+}

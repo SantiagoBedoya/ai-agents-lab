@@ -1,0 +1,8 @@
+{
+  "number": 9,
+  "title": "Make config loading resilient",
+  "description": "Makes load_config return an empty config instead of crashing when the file cannot be read.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/resilient-config"
+}

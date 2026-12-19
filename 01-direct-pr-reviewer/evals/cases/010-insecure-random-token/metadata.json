@@ -1,0 +1,8 @@
+{
+  "number": 10,
+  "title": "Add random suffix to reset tokens",
+  "description": "Hardens password reset tokens by adding a random suffix to the user id.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/reset-token-suffix"
+}

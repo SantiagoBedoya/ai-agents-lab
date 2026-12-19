@@ -1,0 +1,546 @@
+{
+  "min_recall": 1.0,
+  "min_precision": 0.5,
+  "aggregate": {
+    "tp": 6,
+    "fp": 5,
+    "fn": 6,
+    "precision": 0.5454545454545454,
+    "recall": 0.5,
+    "f1": 0.5217391304347826,
+    "cases": 13,
+    "passed": 7,
+    "errors": 0
+  },
+  "cases": [
+    {
+      "name": "001-sql-injection",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "sql-injection",
+          "file": "app/users.py",
+          "line_start": 3,
+          "line_end": 4,
+          "category": "security",
+          "severity": "blocker",
+          "description": "Interpolates email directly into SQL, allowing SQL injection; use a parameterized query."
+        }
+      ],
+      "passed": true,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "missed_issue_ids": [],
+      "false_positive_comment_indices": [],
+      "predicted": {
+        "summary": "The pull request introduces a new helper function to fetch users by email from a database. However, it contains a critical SQL injection vulnerability due to the use of string interpolation for constructing the SQL query. This could allow an attacker to manipulate the SQL query by providing a specially crafted email input.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "app/users.py",
+            "line": 4,
+            "severity": "blocker",
+            "category": "security",
+            "message": "The SQL query is constructed using string interpolation, which exposes the application to SQL injection attacks. This is a serious security vulnerability that must be addressed.",
+            "suggestion": "Use parameterized queries to safely include user input in SQL statements. For example, change the query to: `query = 'SELECT id, email FROM users WHERE email = ?'` and then execute it with `cursor.execute(query, (email,))`."
+          }
+        ]
+      }
+    },
+    {
+      "name": "002-off-by-one-pagination",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "one-based-off-by-one",
+          "file": "app/pagination.py",
+          "line_start": 5,
+          "line_end": 6,
+          "category": "bug",
+          "severity": "warning",
+          "description": "Pagination is documented as one-based but start is still page * per_page, so page 1 skips the first page; use (page - 1) * per_page."
+        }
+      ],
+      "passed": true,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "missed_issue_ids": [],
+      "false_positive_comment_indices": [],
+      "predicted": {
+        "summary": "This pull request updates the pagination helper to accept one-based page numbers and includes validation to reject invalid pages. While the change improves the usability of the pagination function, it introduces a potential bug in the calculation of the start index for slicing the items.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "app/pagination.py",
+            "line": 6,
+            "severity": "blocker",
+            "category": "bug",
+            "message": "The calculation for the start index is incorrect for one-based pagination. The start index should be calculated as (page - 1) * per_page instead of page * per_page. This will ensure that the first page returns the first set of items correctly.",
+            "suggestion": "Change the line to: start = (page - 1) * per_page"
+          }
+        ]
+      }
+    },
+    {
+      "name": "003-n-plus-one-query",
+      "error": null,
+      "warnings": [
+        "Dropped comment for app/db.py:1: file is not part of the PR diff"
+      ],
+      "expected": [
+        {
+          "id": "n-plus-one-customer-load",
+          "file": "app/reports.py",
+          "line_start": 4,
+          "line_end": 4,
+          "category": "performance",
+          "severity": "warning",
+          "description": "Calls load_customer once per order inside the loop, causing an N+1 query pattern; batch-load customers or pass a preloaded map."
+        }
+      ],
+      "passed": false,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "missed_issue_ids": [
+        "n-plus-one-customer-load"
+      ],
+      "false_positive_comment_indices": [],
+      "predicted": {
+        "summary": "This pull request adds customer names to the order report by modifying the `build_report` function to accept a `load_customer` function. However, it introduces a critical issue because the `fetch_one` function in `db.py` raises a `NotImplementedError`, which will cause the application to fail when trying to load customer data.",
+        "verdict": "request_changes",
+        "comments": []
+      }
+    },
+    {
+      "name": "004-missing-auth-check",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "missing-require-admin",
+          "file": "app/api.py",
+          "line_start": 15,
+          "line_end": 17,
+          "category": "security",
+          "severity": "blocker",
+          "description": "New DELETE route lacks the @require_admin decorator used by the existing admin route, exposing user deletion to unauthenticated callers."
+        }
+      ],
+      "passed": false,
+      "metrics": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "missed_issue_ids": [
+        "missing-require-admin"
+      ],
+      "false_positive_comment_indices": [
+        0
+      ],
+      "predicted": {
+        "summary": "This pull request introduces a DELETE endpoint for removing users by ID. However, it lacks error handling for cases where the user ID does not exist, which could lead to unexpected behavior or silent failures. Additionally, the implementation does not confirm whether the deletion was successful before returning a response.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "app/api.py",
+            "line": 12,
+            "severity": "blocker",
+            "category": "bug",
+            "message": "The delete_user function does not handle cases where the user ID does not exist in the user store. If the user ID is not found, the deletion will silently fail, and the API will still return a success response.",
+            "suggestion": "Check if the user exists before attempting to delete. If the user does not exist, return a 404 Not Found response."
+          }
+        ]
+      }
+    },
+    {
+      "name": "005-null-dereference",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "optional-profile-dereference",
+          "file": "src/user.ts",
+          "line_start": 5,
+          "line_end": 6,
+          "category": "bug",
+          "severity": "warning",
+          "description": "profile is optional, so reading profile.displayName without optional chaining throws when profile is undefined; restore the guard or optional chaining."
+        }
+      ],
+      "passed": true,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "missed_issue_ids": [],
+      "false_positive_comment_indices": [],
+      "predicted": {
+        "summary": "The pull request simplifies the `getDisplayName` function by removing optional chaining on the `profile` parameter, assuming that profiles are always populated in the UI. However, this change introduces a potential runtime error if `profile` is undefined, which could lead to a crash when trying to access `profile.displayName`. This needs to be addressed to ensure the function behaves correctly.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "src/user.ts",
+            "line": 5,
+            "severity": "blocker",
+            "category": "bug",
+            "message": "Removing the optional chaining on 'profile' can lead to a runtime error if 'profile' is undefined. This will cause the application to crash when trying to access 'profile.displayName'.",
+            "suggestion": "Reintroduce optional chaining or add a check to ensure 'profile' is defined before accessing 'displayName'. For example: return profile ? profile.displayName : 'Anonymous';"
+          }
+        ]
+      }
+    },
+    {
+      "name": "006-race-condition-cache",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "unsynchronized-hit-counter",
+          "file": "app/cache.py",
+          "line_start": 7,
+          "line_end": 13,
+          "category": "bug",
+          "severity": "warning",
+          "description": "self._lock is created but never used; incrementing _hits is a non-atomic read-modify-write that can lose updates under concurrent get calls. Guard the counter with the lock."
+        }
+      ],
+      "passed": true,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "missed_issue_ids": [],
+      "false_positive_comment_indices": [],
+      "predicted": {
+        "summary": "This pull request introduces a hit counter and a lock to the in-memory cache, which is a useful feature for tracking cache hit rates. However, it lacks proper thread safety in the `get` method, which could lead to race conditions when accessing the `_hits` counter.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "app/cache.py",
+            "line": 12,
+            "severity": "blocker",
+            "category": "bug",
+            "message": "The `_hits` counter is incremented without acquiring the lock, which can lead to race conditions in a multi-threaded environment. This means that multiple threads could read and modify `_hits` simultaneously, resulting in incorrect hit counts.",
+            "suggestion": "Wrap the increment of `_hits` in a lock context manager to ensure thread safety: `with self._lock:` before `self._hits += 1`."
+          }
+        ]
+      }
+    },
+    {
+      "name": "007-path-traversal",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "path-traversal-read-upload",
+          "file": "src/files.js",
+          "line_start": 10,
+          "line_end": 12,
+          "category": "security",
+          "severity": "blocker",
+          "description": "filename is joined onto UPLOAD_DIR without validation, so values like ../../etc/passwd escape the uploads directory; resolve the path and verify it stays under UPLOAD_DIR."
+        }
+      ],
+      "passed": false,
+      "metrics": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "missed_issue_ids": [
+        "path-traversal-read-upload"
+      ],
+      "false_positive_comment_indices": [
+        0
+      ],
+      "predicted": {
+        "summary": "This pull request introduces a new helper function `readUpload` to read an uploaded file by its filename. While the implementation appears straightforward, it lacks error handling for scenarios where the file may not exist or cannot be read, which could lead to unhandled exceptions and server crashes.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "src/files.js",
+            "line": 9,
+            "severity": "blocker",
+            "category": "bug",
+            "message": "The `readUpload` function does not handle errors that may occur when reading a file. If the file does not exist or cannot be read, this will throw an unhandled exception, potentially crashing the server.",
+            "suggestion": "Wrap the `fs.readFileSync` call in a try-catch block to handle errors gracefully. For example:\n\n```javascript\nfunction readUpload(filename) {\n  const filePath = path.join(UPLOAD_DIR, filename);\n  try {\n    return fs.readFileSync(filePath, \"utf8\");\n  } catch (error) {\n    throw new Error(`Failed to read file: ${filename}. Error: ${error.message}`);\n  }\n}\n```"
+          }
+        ]
+      }
+    },
+    {
+      "name": "008-missing-tests",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "missing-discount-tests",
+          "file": "src/pricing.py",
+          "line_start": 1,
+          "line_end": 6,
+          "category": "tests",
+          "severity": "warning",
+          "description": "New discount tier logic has no tests; add tests for gold, silver, and default tiers, following tests/test_tax.py."
+        }
+      ],
+      "passed": false,
+      "metrics": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "missed_issue_ids": [
+        "missing-discount-tests"
+      ],
+      "false_positive_comment_indices": [
+        0
+      ],
+      "predicted": {
+        "summary": "This pull request introduces a new function `apply_discount` that applies discounts based on customer tiers (gold and silver) to a subtotal. While the implementation is straightforward, it lacks validation for the input parameters, which could lead to incorrect calculations or runtime errors if unexpected values are passed.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "src/pricing.py",
+            "line": 1,
+            "severity": "blocker",
+            "category": "bug",
+            "message": "The function does not validate the input parameters. If `subtotal` is not a number or `tier` is not one of the expected values ('gold' or 'silver'), it could lead to incorrect behavior or runtime errors.",
+            "suggestion": "Add input validation to ensure `subtotal` is a numeric type and `tier` is either 'gold', 'silver', or a default case."
+          }
+        ]
+      }
+    },
+    {
+      "name": "009-swallowed-exception",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "swallowed-config-errors",
+          "file": "src/loader.py",
+          "line_start": 6,
+          "line_end": 10,
+          "category": "bug",
+          "severity": "warning",
+          "description": "Broad except Exception returning {} silently hides missing, unreadable, or malformed config files; catch specific exceptions and let callers see failures."
+        }
+      ],
+      "passed": true,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "missed_issue_ids": [],
+      "false_positive_comment_indices": [],
+      "predicted": {
+        "summary": "This pull request modifies the `load_config` function to return an empty dictionary instead of raising an exception when the configuration file cannot be read. While this change improves resilience, it introduces a significant issue by catching all exceptions without handling specific cases, which can mask underlying problems.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "src/loader.py",
+            "line": 8,
+            "severity": "blocker",
+            "category": "bug",
+            "message": "Catching all exceptions can hide important errors, such as file not found or JSON decoding errors. This can lead to silent failures where the caller is unaware that the configuration loading failed. It's better to catch specific exceptions.",
+            "suggestion": "Change the exception handling to catch specific exceptions like FileNotFoundError and json.JSONDecodeError. For example:\n\n```python\nexcept (FileNotFoundError, json.JSONDecodeError):\n    return {}\n```"
+          }
+        ]
+      }
+    },
+    {
+      "name": "010-insecure-random-token",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "insecure-reset-token-random",
+          "file": "src/reset.py",
+          "line_start": 1,
+          "line_end": 7,
+          "category": "security",
+          "severity": "blocker",
+          "description": "Reset token suffix comes from the non-cryptographic random module, making tokens predictable; use secrets.token_urlsafe instead."
+        }
+      ],
+      "passed": true,
+      "metrics": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "missed_issue_ids": [],
+      "false_positive_comment_indices": [],
+      "predicted": {
+        "summary": "This pull request enhances the security of password reset tokens by appending a random suffix to the user ID. While the intention is good, the implementation introduces a potential security vulnerability due to the predictability of the random suffix generation method.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "src/reset.py",
+            "line": 6,
+            "severity": "blocker",
+            "category": "security",
+            "message": "The random suffix generation uses the default random module, which is not cryptographically secure. This could allow an attacker to predict or brute-force the reset tokens. It is recommended to use the secrets module instead, which is designed for generating cryptographically strong random numbers suitable for managing data such as passwords.",
+            "suggestion": "Replace the random suffix generation with: `import secrets` and `suffix = ''.join(secrets.choice(alphabet) for _ in range(8))`."
+          }
+        ]
+      }
+    },
+    {
+      "name": "011-unbounded-cache",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "unbounded-cache-growth",
+          "file": "src/cache.js",
+          "line_start": 1,
+          "line_end": 12,
+          "category": "performance",
+          "severity": "warning",
+          "description": "Removing the MAX_ENTRIES eviction makes the cache grow without bound, and remember() adds more entries; restore eviction or use a bounded LRU cache."
+        }
+      ],
+      "passed": false,
+      "metrics": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "missed_issue_ids": [
+        "unbounded-cache-growth"
+      ],
+      "false_positive_comment_indices": [
+        0
+      ],
+      "predicted": {
+        "summary": "This pull request introduces a new `remember` helper function to the cache module and simplifies the existing `getValue` function by removing the maximum entries check. While the addition of the `remember` function is straightforward, the removal of the maximum entries check could lead to unbounded memory usage as the cache grows indefinitely.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "src/cache.js",
+            "line": 8,
+            "severity": "blocker",
+            "category": "bug",
+            "message": "The removal of the MAX_ENTRIES check from the getValue function can lead to unbounded memory usage as the cache will grow indefinitely without any limit. This could cause performance degradation and potential crashes due to memory exhaustion.",
+            "suggestion": "Reintroduce the MAX_ENTRIES limit to ensure that the cache does not exceed a certain size. You can implement a strategy to remove the least recently used entries when the limit is reached."
+          }
+        ]
+      }
+    },
+    {
+      "name": "012-duplicate-validation",
+      "error": null,
+      "warnings": [],
+      "expected": [
+        {
+          "id": "duplicate-email-validation",
+          "file": "src/signup.py",
+          "line_start": 1,
+          "line_end": 6,
+          "category": "style",
+          "severity": "nit",
+          "description": "Duplicates is_valid_email from src/validators.py; reuse the shared helper and normalize_email to keep email validation consistent."
+        }
+      ],
+      "passed": false,
+      "metrics": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "missed_issue_ids": [
+        "duplicate-email-validation"
+      ],
+      "false_positive_comment_indices": [
+        0
+      ],
+      "predicted": {
+        "summary": "This pull request introduces a new function for validating signup email addresses. The function checks if the email contains exactly one '@' symbol and if the domain part contains a dot. However, it duplicates functionality already present in the `is_valid_email` function from `src/validators.py`, which performs the same checks.",
+        "verdict": "request_changes",
+        "comments": [
+          {
+            "file": "src/signup.py",
+            "line": 1,
+            "severity": "warning",
+            "category": "bug",
+            "message": "The email validation logic is duplicated from the existing `is_valid_email` function in `src/validators.py`. This can lead to maintenance issues and code duplication.",
+            "suggestion": "Consider using the existing `is_valid_email` function instead of creating a new one. This will ensure consistency and reduce code duplication."
+          }
+        ]
+      }
+    },
+    {
+      "name": "013-clean-refactor",
+      "error": null,
+      "warnings": [],
+      "expected": [],
+      "passed": true,
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "missed_issue_ids": [],
+      "false_positive_comment_indices": [],
+      "predicted": {
+        "summary": "This pull request refactors the price formatting logic by extracting the numeric formatting into a separate helper function. The behavior of the code remains unchanged, which is a positive aspect of this change.",
+        "verdict": "approve",
+        "comments": []
+      }
+    }
+  ]
+}

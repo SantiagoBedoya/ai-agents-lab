@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "one-based-off-by-one",
+      "file": "app/pagination.py",
+      "line_range": [
+        5,
+        6
+      ],
+      "category": "bug",
+      "severity": "warning",
+      "description": "Pagination is documented as one-based but start is still page * per_page, so page 1 skips the first page; use (page - 1) * per_page."
+    }
+  ]
+}

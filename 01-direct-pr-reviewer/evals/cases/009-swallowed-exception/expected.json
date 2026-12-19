@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "swallowed-config-errors",
+      "file": "src/loader.py",
+      "line_range": [
+        6,
+        10
+      ],
+      "category": "bug",
+      "severity": "warning",
+      "description": "Broad except Exception returning {} silently hides missing, unreadable, or malformed config files; catch specific exceptions and let callers see failures."
+    }
+  ]
+}

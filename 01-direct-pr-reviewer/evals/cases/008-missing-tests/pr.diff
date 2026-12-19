@@ -1,0 +1,11 @@
+diff --git a/src/pricing.py b/src/pricing.py
+new file mode 100644
+--- /dev/null
++++ b/src/pricing.py
+@@ -0,0 +1,6 @@
++def apply_discount(subtotal, tier):
++    if tier == "gold":
++        return subtotal * 0.8
++    if tier == "silver":
++        return subtotal * 0.9
++    return subtotal

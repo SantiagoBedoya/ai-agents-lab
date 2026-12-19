@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "path-traversal-read-upload",
+      "file": "src/files.js",
+      "line_range": [
+        10,
+        12
+      ],
+      "category": "security",
+      "severity": "blocker",
+      "description": "filename is joined onto UPLOAD_DIR without validation, so values like ../../etc/passwd escape the uploads directory; resolve the path and verify it stays under UPLOAD_DIR."
+    }
+  ]
+}

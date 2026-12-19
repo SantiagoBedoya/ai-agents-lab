@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "missing-require-admin",
+      "file": "app/api.py",
+      "line_range": [
+        15,
+        17
+      ],
+      "category": "security",
+      "severity": "blocker",
+      "description": "New DELETE route lacks the @require_admin decorator used by the existing admin route, exposing user deletion to unauthenticated callers."
+    }
+  ]
+}

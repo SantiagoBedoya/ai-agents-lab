@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "duplicate-email-validation",
+      "file": "src/signup.py",
+      "line_range": [
+        1,
+        6
+      ],
+      "category": "style",
+      "severity": "nit",
+      "description": "Duplicates is_valid_email from src/validators.py; reuse the shared helper and normalize_email to keep email validation consistent."
+    }
+  ]
+}

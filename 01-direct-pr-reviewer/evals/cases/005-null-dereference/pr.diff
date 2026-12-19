@@ -1,0 +1,10 @@
+diff --git a/src/user.ts b/src/user.ts
+--- a/src/user.ts
++++ b/src/user.ts
+@@ -3,5 +3,5 @@
+ }
+ 
+ export function getDisplayName(profile?: Profile): string {
+-  return profile?.displayName ?? "Anonymous";
++  return profile.displayName ?? "Anonymous";
+ }

@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "sql-injection",
+      "file": "app/users.py",
+      "line_range": [
+        3,
+        4
+      ],
+      "category": "security",
+      "severity": "blocker",
+      "description": "Interpolates email directly into SQL, allowing SQL injection; use a parameterized query."
+    }
+  ]
+}

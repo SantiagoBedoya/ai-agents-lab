@@ -1,0 +1,11 @@
+diff --git a/src/signup.py b/src/signup.py
+new file mode 100644
+--- /dev/null
++++ b/src/signup.py
+@@ -0,0 +1,6 @@
++def is_valid_signup_email(email: str) -> bool:
++    parts = email.strip().split("@")
++    if len(parts) != 2:
++        return False
++    local, domain = parts
++    return bool(local) and "." in domain

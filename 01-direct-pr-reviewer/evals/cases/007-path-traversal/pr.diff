@@ -1,0 +1,14 @@
+diff --git a/src/files.js b/src/files.js
+--- a/src/files.js
++++ b/src/files.js
+@@ -7,4 +7,9 @@
+   return fs.readdirSync(UPLOAD_DIR);
+ }
+ 
+-module.exports = { listUploads };
++function readUpload(filename) {
++  const filePath = path.join(UPLOAD_DIR, filename);
++  return fs.readFileSync(filePath, "utf8");
++}
++
++module.exports = { listUploads, readUpload };

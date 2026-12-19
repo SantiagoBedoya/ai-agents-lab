@@ -1,0 +1,13 @@
+diff --git a/app/api.py b/app/api.py
+--- a/app/api.py
++++ b/app/api.py
+@@ -10,3 +10,9 @@
+ @require_admin
+ def stats():
+     return jsonify(users=42)
++
++
++@app.delete("/users/<int:user_id>")
++def delete_user(user_id):
++    user_store.delete(user_id)
++    return jsonify(deleted=True)

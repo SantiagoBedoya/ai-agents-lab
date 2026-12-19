@@ -1,0 +1,8 @@
+{
+  "number": 4,
+  "title": "Add user deletion endpoint",
+  "description": "Adds a DELETE endpoint for removing users by id.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/delete-user-endpoint"
+}

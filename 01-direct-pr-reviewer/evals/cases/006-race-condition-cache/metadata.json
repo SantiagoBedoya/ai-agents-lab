@@ -1,0 +1,8 @@
+{
+  "number": 6,
+  "title": "Track cache hits",
+  "description": "Adds a hit counter and a lock to the in-memory cache so we can expose hit-rate metrics.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/cache-hit-metrics"
+}

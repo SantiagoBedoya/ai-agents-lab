@@ -1,0 +1,10 @@
+diff --git a/app/users.py b/app/users.py
+new file mode 100644
+--- /dev/null
++++ b/app/users.py
+@@ -0,0 +1,5 @@
++def get_user_by_email(conn, email):
++    cursor = conn.cursor()
++    query = f"SELECT id, email FROM users WHERE email = '{email}'"
++    cursor.execute(query)
++    return cursor.fetchone()

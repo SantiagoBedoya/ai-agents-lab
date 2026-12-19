@@ -1,0 +1,8 @@
+{
+  "number": 7,
+  "title": "Add upload download helper",
+  "description": "Adds a helper for reading an uploaded file by filename for the new download route.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/read-upload"
+}

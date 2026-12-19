@@ -1,0 +1,8 @@
+{
+  "number": 1,
+  "title": "Add user lookup helper",
+  "description": "Adds a helper to fetch users by email for the upcoming login flow.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/user-lookup"
+}

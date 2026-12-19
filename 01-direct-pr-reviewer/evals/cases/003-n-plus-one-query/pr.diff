@@ -1,0 +1,18 @@
+diff --git a/app/reports.py b/app/reports.py
+--- a/app/reports.py
++++ b/app/reports.py
+@@ -1,5 +1,12 @@
+-def build_report(orders):
++def build_report(orders, load_customer):
+     rows = []
+     for order in orders:
+-        rows.append({"id": order.id, "total": order.total})
++        customer = load_customer(order.customer_id)
++        rows.append(
++            {
++                "id": order.id,
++                "total": order.total,
++                "customer": customer.name,
++            }
++        )
+     return rows

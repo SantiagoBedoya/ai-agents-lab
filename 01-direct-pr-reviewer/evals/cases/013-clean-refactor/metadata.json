@@ -1,0 +1,8 @@
+{
+  "number": 13,
+  "title": "Extract price amount formatting helper",
+  "description": "Pure refactor extracting the numeric formatting step; behavior is unchanged.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/extract-format-amount"
+}

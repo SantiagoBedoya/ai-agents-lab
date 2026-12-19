@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "insecure-reset-token-random",
+      "file": "src/reset.py",
+      "line_range": [
+        1,
+        7
+      ],
+      "category": "security",
+      "severity": "blocker",
+      "description": "Reset token suffix comes from the non-cryptographic random module, making tokens predictable; use secrets.token_urlsafe instead."
+    }
+  ]
+}

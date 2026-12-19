@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "unsynchronized-hit-counter",
+      "file": "app/cache.py",
+      "line_range": [
+        7,
+        13
+      ],
+      "category": "bug",
+      "severity": "warning",
+      "description": "self._lock is created but never used; incrementing _hits is a non-atomic read-modify-write that can lose updates under concurrent get calls. Guard the counter with the lock."
+    }
+  ]
+}

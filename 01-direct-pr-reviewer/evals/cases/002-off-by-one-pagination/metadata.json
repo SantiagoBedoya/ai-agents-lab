@@ -1,0 +1,8 @@
+{
+  "number": 2,
+  "title": "Make pagination one-based",
+  "description": "Updates the paginate helper to accept one-based page numbers and reject invalid pages.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/one-based-pages"
+}

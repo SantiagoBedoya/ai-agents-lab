@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "missing-discount-tests",
+      "file": "src/pricing.py",
+      "line_range": [
+        1,
+        6
+      ],
+      "category": "tests",
+      "severity": "warning",
+      "description": "New discount tier logic has no tests; add tests for gold, silver, and default tiers, following tests/test_tax.py."
+    }
+  ]
+}

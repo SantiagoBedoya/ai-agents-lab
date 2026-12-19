@@ -1,0 +1,8 @@
+{
+  "number": 12,
+  "title": "Add signup email validation",
+  "description": "Adds a signup-specific email validity check.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/signup-email-check"
+}

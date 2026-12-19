@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "n-plus-one-customer-load",
+      "file": "app/reports.py",
+      "line_range": [
+        4,
+        4
+      ],
+      "category": "performance",
+      "severity": "warning",
+      "description": "Calls load_customer once per order inside the loop, causing an N+1 query pattern; batch-load customers or pass a preloaded map."
+    }
+  ]
+}

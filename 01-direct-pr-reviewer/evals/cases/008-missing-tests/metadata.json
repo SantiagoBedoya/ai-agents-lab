@@ -1,0 +1,8 @@
+{
+  "number": 8,
+  "title": "Add customer tier discounts",
+  "description": "Introduces apply_discount with gold and silver discount tiers for checkout totals.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/tier-discounts"
+}

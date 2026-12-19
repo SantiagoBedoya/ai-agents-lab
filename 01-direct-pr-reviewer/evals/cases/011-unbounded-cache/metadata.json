@@ -1,0 +1,8 @@
+{
+  "number": 11,
+  "title": "Add cache remember helper",
+  "description": "Adds a remember helper to the cache and simplifies getValue.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/cache-remember"
+}

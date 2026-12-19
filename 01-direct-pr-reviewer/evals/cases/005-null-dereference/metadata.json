@@ -1,0 +1,8 @@
+{
+  "number": 5,
+  "title": "Simplify display name lookup",
+  "description": "Simplifies getDisplayName now that profiles are always populated in the UI.",
+  "author": "eval-author",
+  "base_ref": "main",
+  "head_ref": "feature/simplify-display-name"
+}

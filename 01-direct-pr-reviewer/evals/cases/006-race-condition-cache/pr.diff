@@ -1,0 +1,19 @@
+diff --git a/app/cache.py b/app/cache.py
+--- a/app/cache.py
++++ b/app/cache.py
+@@ -1,6 +1,14 @@
++import threading
++
++
+ class Cache:
+     def __init__(self):
+         self._items = {}
++        self._lock = threading.Lock()
++        self._hits = 0
+ 
+     def get(self, key):
+-        return self._items.get(key)
++        value = self._items.get(key)
++        if value is not None:
++            self._hits += 1
++        return value

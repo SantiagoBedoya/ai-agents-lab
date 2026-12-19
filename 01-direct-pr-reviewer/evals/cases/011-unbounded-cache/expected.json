@@ -1,0 +1,15 @@
+{
+  "issues": [
+    {
+      "id": "unbounded-cache-growth",
+      "file": "src/cache.js",
+      "line_range": [
+        1,
+        12
+      ],
+      "category": "performance",
+      "severity": "warning",
+      "description": "Removing the MAX_ENTRIES eviction makes the cache grow without bound, and remember() adds more entries; restore eviction or use a bounded LRU cache."
+    }
+  ]
+}
