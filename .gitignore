@@ -1,0 +1,107 @@
+# ============================================================
+# Secrets & environment
+# ============================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials.json
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+# Keep lockfiles committed for reproducibility (uv.lock, poetry.lock)
+
+# ============================================================
+# Node / TypeScript (Mastra, etc.)
+# ============================================================
+node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.next/
+.turbo/
+.cache/
+*.tsbuildinfo
+# Keep lockfiles committed (pnpm-lock.yaml, package-lock.json)
+
+# Mastra local artifacts
+.mastra/
+
+# ============================================================
+# Agent frameworks: local state, traces, memory
+# ============================================================
+*.db
+*.sqlite
+*.sqlite3
+.chroma/
+chroma_db/
+.faiss/
+vector_store/
+.langgraph_api/
+.adk/
+.agno/
+traces/
+.claude/settings.local.json
+
+# ============================================================
+# Eval & run outputs (inputs/datasets stay committed)
+# ============================================================
+**/evals/results/
+**/evals/runs/
+**/outputs/
+**/workspace/
+*.log
+logs/
+
+# ============================================================
+# Data (commit small fixtures, ignore big/private data)
+# ============================================================
+data/raw/
+data/private/
+*.parquet
+*.pdf.tmp
+
+# ============================================================
+# Docker
+# ============================================================
+docker-compose.override.yml
+
+# ============================================================
+# Editors & OS
+# ============================================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+
+**/.commandcode
+.zed

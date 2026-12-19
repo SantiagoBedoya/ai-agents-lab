@@ -1,0 +1,23 @@
+[project]
+name = "pr_reviewer"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "click>=8.5.1",
+    "openai>=3.74.1",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+]
+
+[project.scripts]
+pr_reviewer = "pr_reviewer:main"
+
+[tool.uv.build-backend]
+module-name = "pr_reviewer"
+
+[build-system]
+requires = ["uv_build>=0.13.17,<0.14.0"]
+build-backend = "uv_build"
