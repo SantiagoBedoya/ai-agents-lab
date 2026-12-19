@@ -6,6 +6,7 @@ from .llm import create_llm
 from .prompts import build_review_messages
 from .schemas import PRReview
 from .tools import ToolContext, build_tools, tool_handlers, tool_schemas
+from .validation import sanitize_review
 
 
 @click.command()
@@ -40,8 +41,12 @@ def cli(pr_url: str) -> None:
             response_schema=PRReview,
         )
         review = PRReview.model_validate_json(raw_review)
+        review, warnings = sanitize_review(review, pull_request)
     except (RuntimeError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc
+
+    for warning in warnings:
+        click.echo(f"Warning: {warning}", err=True)
 
     click.echo()
     click.echo(review.summary)

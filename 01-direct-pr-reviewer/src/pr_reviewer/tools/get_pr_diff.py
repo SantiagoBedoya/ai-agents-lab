@@ -2,6 +2,9 @@ from typing import Any
 
 from .base import Tool, ToolContext, require_string
 
+_MAX_PATCH_CHARS = 8000
+_MAX_TOTAL_CHARS = 32000
+
 
 def build(ctx: ToolContext) -> Tool:
     def handler(args: dict[str, Any]) -> dict[str, Any]:
@@ -18,18 +21,34 @@ def build(ctx: ToolContext) -> Tool:
                     f"File not found in PR diff: {path}. Changed files: {available}"
                 )
 
-        return {
-            "files": [
-                {
-                    "filename": file.filename,
-                    "status": file.status,
-                    "additions": file.additions,
-                    "deletions": file.deletions,
-                    "patch": file.patch,
-                }
-                for file in files
-            ]
-        }
+        remaining_budget = _MAX_TOTAL_CHARS
+        truncated = False
+        output_files = []
+        for file in files:
+            entry: dict[str, Any] = {
+                "filename": file.filename,
+                "status": file.status,
+                "additions": file.additions,
+                "deletions": file.deletions,
+                "patch": None,
+                "patch_truncated": False,
+            }
+            if file.patch:
+                if remaining_budget <= 0:
+                    entry["patch_omitted"] = True
+                    truncated = True
+                else:
+                    limit = min(_MAX_PATCH_CHARS, remaining_budget)
+                    patch = file.patch
+                    if len(patch) > limit:
+                        patch = f"{patch[:limit]}\n… [truncated]"
+                        entry["patch_truncated"] = True
+                        truncated = True
+                    remaining_budget -= min(len(file.patch), limit)
+                    entry["patch"] = patch
+            output_files.append(entry)
+
+        return {"files": output_files, "truncated": truncated}
 
     return Tool(
         name="get_pr_diff",

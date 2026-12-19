@@ -1,8 +1,9 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import quote
 
-from ..github import PRRef, PullRequest
+from ..github import API_URL, PRRef, PullRequest, request_text
 
 ToolHandler = Callable[[dict[str, Any]], Any]
 
@@ -51,7 +52,7 @@ def optional_int(
     if value is None:
         return default
     if isinstance(value, bool) or not isinstance(value, int):
-        raise ValueError(f"{name} must be an integer")
+        raise TypeError(f"{name} must be an integer")
     if value < minimum:
         raise ValueError(f"{name} must be >= {minimum}")
     if maximum is not None and value > maximum:
@@ -65,3 +66,27 @@ def truncate(text: str | None, limit: int) -> str:
     if len(text) <= limit:
         return text
     return f"{text[:limit]}… [truncated]"
+
+
+def normalize_repo_path(path: str) -> str:
+    path = path.strip().lstrip("/")
+    if (
+        not path
+        or "\\" in path
+        or any(part in {"", ".", ".."} for part in path.split("/"))
+    ):
+        raise ValueError(f"Invalid repository path: {path!r}")
+    return path
+
+
+def fetch_repo_file(ctx: ToolContext, path: str) -> tuple[str, str]:
+    ref = ctx.pull_request.head_sha or ctx.pull_request.head_ref
+    safe_path = quote(path, safe="/")
+    url = (
+        f"{API_URL}/repos/{ctx.ref.owner}/{ctx.ref.repo}/contents/{safe_path}"
+        f"?ref={quote(ref, safe='')}"
+    )
+    content = request_text(url)
+    if "\x00" in content:
+        raise ValueError(f"File appears to be binary: {path}")
+    return ref, content

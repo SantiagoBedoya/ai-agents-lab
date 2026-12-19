@@ -1,24 +1,20 @@
 from typing import Any
-from urllib.parse import quote
 
-from ..github import API_URL, request_text
-from .base import Tool, ToolContext, optional_int, require_string
+from .base import (
+    Tool,
+    ToolContext,
+    fetch_repo_file,
+    normalize_repo_path,
+    optional_int,
+    require_string,
+)
 
 _MAX_LINES = 400
 
 
-def _normalize_path(path: str) -> str:
-    path = path.strip().lstrip("/")
-    if not path or "\\" in path or any(
-        part in {"", ".", ".."} for part in path.split("/")
-    ):
-        raise ValueError(f"Invalid repository path: {path!r}")
-    return path
-
-
 def build(ctx: ToolContext) -> Tool:
     def handler(args: dict[str, Any]) -> dict[str, Any]:
-        path = _normalize_path(require_string(args, "path"))
+        path = normalize_repo_path(require_string(args, "path"))
         start_line = optional_int(args, "start_line", default=1)
         end_line = optional_int(args, "end_line")
         assert start_line is not None
@@ -30,16 +26,7 @@ def build(ctx: ToolContext) -> Tool:
         )
         effective_end = min(requested_end, start_line + _MAX_LINES - 1)
 
-        ref = ctx.pull_request.head_sha or ctx.pull_request.head_ref
-        safe_path = quote(path, safe="/")
-        url = (
-            f"{API_URL}/repos/{ctx.ref.owner}/{ctx.ref.repo}/contents/{safe_path}"
-            f"?ref={quote(ref, safe='')}"
-        )
-        content = request_text(url)
-        if "\x00" in content:
-            raise ValueError(f"File appears to be binary: {path}")
-
+        ref, content = fetch_repo_file(ctx, path)
         lines = content.splitlines()
         total_lines = len(lines)
         if total_lines == 0:
@@ -72,10 +59,9 @@ def build(ctx: ToolContext) -> Tool:
     return Tool(
         name="read_file",
         description=(
-            "Read a file from the repository at the pull request's head commit. "
-            "Use this to inspect imports, surrounding functions, or full context "
-            "around a diff hunk. Returns at most 400 lines per call; use "
-            "start_line/end_line for large files."
+            "Read a line range from a file at the pull request's head commit. "
+            "Use this for targeted context around a diff hunk. For the complete "
+            "file in one call, use read_full_file. Returns at most 400 lines per call."
         ),
         parameters={
             "type": "object",

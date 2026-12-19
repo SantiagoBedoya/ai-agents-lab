@@ -9,11 +9,13 @@ from .get_existing_review_comments import (
 from .get_pr_diff import build as build_get_pr_diff
 from .get_pr_metadata import build as build_get_pr_metadata
 from .read_file import build as build_read_file
+from .read_full_file import build as build_read_full_file
 from .search_code import build as build_search_code
 
 
 def build_tools(ctx: ToolContext) -> list[Tool]:
     return [
+        build_read_full_file(ctx),
         build_read_file(ctx),
         build_get_pr_diff(ctx),
         build_search_code(ctx),
