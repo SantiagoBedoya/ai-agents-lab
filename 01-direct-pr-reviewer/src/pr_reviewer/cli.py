@@ -5,6 +5,7 @@ from .github import fetch_pr_changes, parse_pr_url
 from .llm import create_llm
 from .prompts import build_review_messages
 from .schemas import PRReview
+from .tools import ToolContext, build_tools, tool_handlers, tool_schemas
 
 
 @click.command()
@@ -30,8 +31,11 @@ def cli(pr_url: str) -> None:
 
     try:
         messages = build_review_messages(pull_request)
+        tools = build_tools(ToolContext(ref=ref, pull_request=pull_request))
         raw_review = run_agent_loop(
             messages,
+            tools=tool_schemas(tools),
+            tool_handlers=tool_handlers(tools),
             llm=create_llm(),
             response_schema=PRReview,
         )

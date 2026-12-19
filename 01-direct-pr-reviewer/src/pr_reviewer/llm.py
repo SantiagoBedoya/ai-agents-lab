@@ -30,13 +30,21 @@ class LLM(Protocol):
     ) -> LLMResponse: ...
 
 
-def _load_openai(model: str | None, temperature: float | None) -> LLM:
+def _load_openai(
+    model: str | None, temperature: float | None, reasoning_effort: str | None
+) -> LLM:
     from .providers.openai import OpenAILLM
 
-    return OpenAILLM(model=model, temperature=temperature)
+    return OpenAILLM(
+        model=model,
+        temperature=temperature,
+        reasoning_effort=reasoning_effort,
+    )
 
 
-_PROVIDERS: dict[str, Callable[[str | None, float | None], LLM]] = {
+_PROVIDERS: dict[
+    str, Callable[[str | None, float | None, str | None], LLM]
+] = {
     "openai": _load_openai,
 }
 
@@ -45,10 +53,11 @@ def create_llm(
     provider: str | None = None,
     model: str | None = None,
     temperature: float | None = None,
+    reasoning_effort: str | None = None,
 ) -> LLM:
     selected = (provider or os.getenv("LLM_PROVIDER", _DEFAULT_PROVIDER)).lower()
     loader = _PROVIDERS.get(selected)
     if loader is None:
         available = ", ".join(sorted(_PROVIDERS))
         raise ValueError(f"Unknown LLM provider: {selected!r}. Available: {available}")
-    return loader(model, temperature)
+    return loader(model, temperature, reasoning_effort)

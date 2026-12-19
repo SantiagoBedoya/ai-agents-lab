@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 
 import requests
 
-_API_URL = "https://api.github.com"
+API_URL = "https://api.github.com"
 _PER_PAGE = 100
 
 # Extracts owner, repo and PR number from the path of a GitHub pull request URL.
@@ -48,7 +48,9 @@ class PullRequest:
     body: str | None
     author: str
     base_ref: str
+    base_sha: str
     head_ref: str
+    head_sha: str
     additions: int
     deletions: int
     changed_files: int
@@ -71,16 +73,17 @@ def parse_pr_url(url: str) -> PRRef:
     return PRRef(owner=owner, repo=repo, number=int(number))
 
 
-def _request_json(url: str) -> Any:
-    headers = {
-        "Accept": "application/vnd.github+json",
-    }
+def _headers(accept: str) -> dict[str, str]:
+    headers = {"Accept": accept}
     token = os.getenv("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    return headers
 
+
+def _get(url: str, accept: str) -> requests.Response:
     try:
-        response = requests.get(url, headers=headers, timeout=30)
+        response = requests.get(url, headers=_headers(accept), timeout=30)
         response.raise_for_status()
     except requests.HTTPError as exc:
         response = exc.response
@@ -94,18 +97,25 @@ def _request_json(url: str) -> Any:
         raise RuntimeError(f"GitHub API error ({status}): {detail}") from exc
     except requests.RequestException as exc:
         raise RuntimeError(f"Could not reach GitHub API: {exc}") from exc
+    return response
 
-    return response.json()
+
+def request_json(url: str, accept: str = "application/vnd.github+json") -> Any:
+    return _get(url, accept).json()
+
+
+def request_text(url: str, accept: str = "application/vnd.github.raw+json") -> str:
+    return _get(url, accept).content.decode("utf-8", errors="replace")
 
 
 def fetch_pr_changes(ref: PRRef) -> PullRequest:
-    pr_url = f"{_API_URL}/repos/{ref.owner}/{ref.repo}/pulls/{ref.number}"
-    pr_data: dict[str, Any] = _request_json(pr_url)
+    pr_url = f"{API_URL}/repos/{ref.owner}/{ref.repo}/pulls/{ref.number}"
+    pr_data: dict[str, Any] = request_json(pr_url)
 
     raw_files: list[dict[str, Any]] = []
     page = 1
     while True:
-        batch = _request_json(f"{pr_url}/files?per_page={_PER_PAGE}&page={page}")
+        batch = request_json(f"{pr_url}/files?per_page={_PER_PAGE}&page={page}")
         raw_files.extend(batch)
         if len(batch) < _PER_PAGE:
             break
@@ -122,13 +132,18 @@ def fetch_pr_changes(ref: PRRef) -> PullRequest:
         for file in raw_files
     )
 
+    base = pr_data.get("base") or {}
+    head = pr_data.get("head") or {}
+
     return PullRequest(
         number=pr_data["number"],
         title=pr_data.get("title", ""),
         body=pr_data.get("body"),
         author=(pr_data.get("user") or {}).get("login", "unknown"),
-        base_ref=(pr_data.get("base") or {}).get("ref", "?"),
-        head_ref=(pr_data.get("head") or {}).get("ref", "?"),
+        base_ref=base.get("ref", "?"),
+        base_sha=base.get("sha", ""),
+        head_ref=head.get("ref", "?"),
+        head_sha=head.get("sha", ""),
         additions=pr_data.get("additions", 0),
         deletions=pr_data.get("deletions", 0),
         changed_files=pr_data.get("changed_files", len(files)),

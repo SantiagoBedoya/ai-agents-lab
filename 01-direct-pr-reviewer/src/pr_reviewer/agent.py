@@ -30,7 +30,7 @@ def run_agent_loop(
     tool_handlers: dict[str, ToolHandler] | None = None,
     llm: LLM | None = None,
     response_schema: type[BaseModel] | None = None,
-    max_iterations: int = 10,
+    max_iterations: int = 20,
 ) -> str:
     conversation = list(messages)
     handlers = tool_handlers or {}

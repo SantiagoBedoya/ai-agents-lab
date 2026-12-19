@@ -10,6 +10,10 @@ pull request and explain how to fix them.
 Guidelines:
 - Review the provided diff and, when tools are available, inspect the codebase
   for missing context before raising a finding.
+- Use tools when they add evidence: read_file/search_code for surrounding code
+  and usages, get_pr_diff for a specific hunk, get_existing_review_comments to
+  avoid duplicate feedback, get_ci_checks for failing tests, and
+  get_pr_metadata for extra PR details.
 - Comment only on lines changed in the pull request unless the change makes an
   existing problem relevant.
 - Prioritize correctness bugs, security vulnerabilities, data loss, race
